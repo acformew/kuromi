@@ -19,14 +19,15 @@
   font-display: swap;
 }
 @font-face {
-  font-family: Kuromi;
-  src: url("./assets/kuromi.woff") format("woff");
+  font-family:"Pixelify Sans";
+  font-weight:400 700;
+  src: url("./assets/pixelify.woff") format("woff");
   font-display: swap;
 }
 :root {
   height:100%;
   background:#021323;
-  color:#faf8f4;
+  color:#eef5fc;
   font:380 16px/1.5 Onest,Arial,sans-serif;
   font-synthesis:none;
   overflow:clip;
@@ -38,7 +39,7 @@
   --side:clamp(28px,3.55vw,110px);
   --nav-top:clamp(9px,calc(4.62vh - 23px),48px);
   --near:clamp(15px,1.115vw,23px);
-  --title:clamp(42px,3.57vw,86px);
+  --title:clamp(56px,4.78vw,105px);
   --base:clamp(31px,5.75vh,98px);
 }
 * {box-sizing:border-box}
@@ -54,9 +55,9 @@ body {
 a,button {color:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
 a {text-decoration:none}
 button {border:0; background:none; padding:0; font:inherit; cursor:pointer}
-:focus-visible {outline:2px solid #ffdfa3; outline-offset:3px; border-radius:3px}
+:focus-visible {outline:2px solid #bbe1ff; outline-offset:3px; border-radius:3px}
 h1:focus,h2:focus {outline:0}
-::selection {color:#001529; background:#ffdfaa}
+::selection {color:#001529; background:#c7e9ff; -webkit-text-fill-color:#001529}
 
 /* Keep the first paint independent of fonts, images and the animation bundle. */
 #loader {
@@ -68,15 +69,20 @@ h1:focus,h2:focus {outline:0}
 }
 .loading #loader {opacity:1; visibility:visible; transition:none; pointer-events:auto}
 #loader>div {width:clamp(136px,12vw,205px)}
-#loader svg {display:block; width:100%; color:#f8f2e7}
+#loader span {display:block;text-align:center;font:400 clamp(36px,3.2vw,58px)/1 "Pixelify Sans",monospace;color:#e0eefa}
 .track {height:1px; background:#d3dfe828; margin-top:1.55rem}
-#progress {height:100%; background:#ffdda0; transform:scaleX(0); transform-origin:left; transition:transform .16s ease-out}
+#progress {height:100%; background:#cbe9ff; transform:scaleX(0); transform-origin:left; transition:transform .16s ease-out}
 
 /* Artwork and air share a camera. The two masks affect only the photograph. */
-#stage,#frame,#scene,#air,.shade,.haze {position:absolute; inset:0; pointer-events:none}
+#stage,#frame,#scene,#air,.haze {position:absolute; inset:0; pointer-events:none}
 #stage {
   z-index:-1; overflow:hidden; user-select:none;
   background:linear-gradient(180deg,#00121f,#05192a 59%,#031829 80%,#001020);
+}
+/* Overscan once in layout. Scaling a large, changing canvas every frame
+   is particularly expensive in the software compositor. */
+@media (hover:hover) and (pointer:fine) and (min-width:741px) and (min-aspect-ratio:4/5) and (prefers-reduced-motion:no-preference) {
+  #stage {inset:-4px -7px}
 }
 #wall {display:block; width:100%; height:100%; object-fit:cover; object-position:54% 50%}
 .framed #wall {object-fit:fill}
@@ -88,21 +94,24 @@ h1:focus,h2:focus {outline:0}
     radial-gradient(ellipse 9% 9% at 51% 47%,rgba(255,205,127,.053),transparent 85%);
 }
 #air {width:100%; height:100%}
-.shade {
-  background:linear-gradient(107deg,#00101fee 0%,#001322d9 28%,#00122028 54%,transparent 80%);
-  opacity:0; transition:opacity .52s;
+#snowbank {
+  position:absolute; left:0; bottom:0; width:100%; height:11.7396%;
+  transform-origin:center top;
+  mask-image:linear-gradient(to bottom,transparent,#000 13%);
+}
+#stage {transition:opacity .32s ease,visibility 0s}
+html:not([data-view="home"]) #stage, html:not(.live):has(.reading:target) #stage {
+  opacity:0; visibility:hidden; transition:opacity .26s ease,visibility 0s .27s;
 }
 #stage::after {
   content:""; position:absolute; inset:0;
   background:radial-gradient(ellipse 38% 23% at 5% 98%,#000c19a6 0%,#000b173b 53%,transparent 84%);
 }
-html:not([data-view="home"]) .shade {opacity:1}
 @media (min-aspect-ratio: 19/10) {
   #stage {background:linear-gradient(to bottom,#001222 0%,#001729 46%,#000d18 87%,#001527 93%,#001120)}
 }
 @media (max-aspect-ratio: 4/5) {
   .framed #frame {mask-image:linear-gradient(0deg,transparent 0%,black 4.7%,black 94%,transparent 100%)}
-  .shade {background:linear-gradient(180deg,#00112166,#001121ce 33%,#001121de 60%,#0011216b)}
   #stage::after {background:linear-gradient(0deg,#000e1bbd 0%,#000e1b5c 15%,transparent 29%)}
 }
 
@@ -127,7 +136,7 @@ nav span::after {
   transform:scaleX(0); transform-origin:left; transition:transform .26s ease;
 }
 @media (hover:hover) {
-  nav a:hover,.column a:hover,#copy:hover {color:#ffe6bb}
+  nav a:hover,.column a:hover,#copy:hover {color:#b4dfff}
   nav a:not([aria-current]):hover span::after {transform:scaleX(1)}
   #copy:hover .sheets {transform:translate(1px,-1px)}
 }
@@ -150,7 +159,7 @@ html:not(.live) .view:target,html:not(.live) body:not(:has(.view:target)) #home 
   position:absolute; left:calc(var(--left) + var(--side));
   bottom:calc(var(--bottom) + var(--base) - (44px - 1.24 * var(--near)) / 2);
   width:max-content; max-width:calc(100% - var(--left) - var(--right) - var(--side) - 8px);
-  text-shadow:0 1px 4px #000d,0 1px 12px #000a;
+  text-shadow:0 1px 3px #000a;
   isolation:isolate;
 }
 #home::before {
@@ -162,10 +171,10 @@ html:not(.live) .view:target,html:not(.live) body:not(:has(.view:target)) #home 
   #home::before {background:radial-gradient(ellipse 49% 48% at 50% 51%,#0008149c 0%,#00081478 53%,transparent 100%)}
 }
 h1 {
-  font:400 var(--title)/1 Kuromi,monospace;
+  font:400 var(--title)/.92 "Pixelify Sans",monospace;
   width:max-content; max-width:100%;
-  color:#f3f1ec;
-  text-shadow:0 2px 6px #0008,0 2px 23px #0007;
+  color:#e4edf5;
+  text-shadow:none;
   margin-bottom:clamp(7px,.8vh,20px);
 }
 .season {font-size:clamp(17px,1.265vw,26px); line-height:1.36; letter-spacing:-.009em}
@@ -189,10 +198,10 @@ h1 {
 .done .check {stroke-dashoffset:0; transition:stroke-dashoffset .26s .07s,opacity .18s,transform .3s cubic-bezier(.23,.82,.39,1.33)}
 #copy svg {transition:transform .23s cubic-bezier(.22,.74,.34,1.3)}
 #copy:active svg {transform:scale(.87)}
-.done .check {opacity:1; transform:none; stroke:#ffe5ba; stroke-width:2}
+.done .check {opacity:1; transform:none; stroke:#c4e7ff; stroke-width:2}
 .version {
   position:relative; padding-left:1.02em;
-  white-space:nowrap; color:#f6f3ef;
+  white-space:nowrap; color:#e4edf5;
 }
 .version::before {
   content:""; position:absolute; left:0; top:10%; bottom:10%; width:1px; background:#fff8;
@@ -200,40 +209,47 @@ h1 {
 #feedback {
   position:absolute; top:100%; left:0;
   font-size:clamp(12px,.82vw,16px); line-height:1.32; text-shadow:0 1px 5px #000;
-  color:#ffe7c0; transition:opacity .24s,transform .24s;
+  color:#c2e6ff; transition:opacity .24s,transform .24s;
 }
 #feedback:empty {opacity:0; transform:translateY(-4px)}
 
-/* Page content lives on the unlit wall. A long rules list can scroll independently. */
+/* Plain text pages. Keep the menu outside the scroll area. */
 .reading {
   position:absolute; inset:calc(var(--top) + var(--nav-top) + 60px) 0 0;
-  padding:clamp(20px,5vh,80px) calc(var(--side) + var(--right)) calc(var(--bottom) + 11vh) calc(var(--left) + var(--side));
+  padding:clamp(22px,6vh,85px) calc(var(--side) + var(--right)) calc(var(--bottom) + 14vh) calc(var(--left) + var(--side));
   overflow-y:auto; overscroll-behavior:contain;
   display:flex; flex-direction:column; scrollbar-width:thin; scrollbar-color:#92a3ae77 transparent;
 }
 .column {
-  width:min(35.5vw,580px); margin-block:auto;
-  font-size:clamp(16px,1.13vw,22px); letter-spacing:-.014em;
-  line-height:1.58; color:#d5dfe6; overflow-wrap:anywhere; text-wrap:pretty;
+  width:min(100%,36em); margin:auto;
+  font-size:clamp(18px,1.32vw,23px); letter-spacing:-.014em;
+  line-height:1.55; color:#b8cbdd; overflow-wrap:anywhere; text-wrap:pretty;
 }
-h2,h3 {font-weight:400; color:#fffaf0; line-height:1.18}
-h2 {font-size:clamp(36px,3.45vw,80px); font-weight:360; letter-spacing:-.043em; margin-bottom:.63em}
-h3 {font-size:1.22em; letter-spacing:-.03em; margin:0 0 .45em}
+h2,h3 {font-weight:400; color:#eff6fc; line-height:1.16}
+h2 {
+  display:flex; align-items:center;
+  font:350 2.98em/1.1 Onest,Arial,sans-serif;
+  letter-spacing:-.05em; margin-bottom:.72em;
+}
+h2::before {content:""; order:1; height:1px; flex:auto; margin:0 15px 0 .53em; background:#334a5f}
+h2::after {
+  content:""; order:2; width:3px; height:3px; margin-right:6px; flex:none;
+  color:#bedcf7; background:currentColor;
+  box-shadow:0 3px,0 6px,0 -3px,0 -6px,3px 0,6px 0,-3px 0,-6px 0,3px 3px,-3px -3px,3px -3px,-3px 3px;
+}
+h3 {font-size:1.24em; letter-spacing:-.03em; margin:0 0 .42em}
+.column>p {max-width:29em; text-wrap:balance}
 .range {white-space:nowrap}
 .note+.note {margin-top:1.6em}
 .column ol {padding-left:1.8em}
 .column li+li {margin-top:.95em}
-.column li::marker {color:#ffc57c}
+.column li::marker {color:#b2d8fa}
 .column ul {list-style:none; padding-left:0}
-.column a {display:inline-block; padding:.45em 0; color:white; border-bottom:1px solid #fbebd65c}
-@media (max-aspect-ratio: 5/4), (max-width:950px) {
-  .column {width:min(55vw,510px)}
-  .shade {background:linear-gradient(90deg,#001121f0 15%,#001121ce 60%,#0011212e)}
-}
+.column a {display:inline-block; min-height:44px; padding:.55em 0; color:white; border-bottom:1px solid #bddcff5c}
 @media (max-aspect-ratio: 4/5), (max-width:650px) {
   :root {
     --side:clamp(20px,6.1vw,48px);
-    --title:clamp(37px,11.8vw,64px);
+    --title:clamp(42px,15.2vw,84px);
     --near:clamp(13px,3.76vw,18px);
     --base:clamp(42px,6.6vh,68px);
     --nav-top:clamp(9px,2.1vh,28px);
@@ -245,8 +261,8 @@ h3 {font-size:1.22em; letter-spacing:-.03em; margin:0 0 .45em}
   .season {font-size:clamp(16px,4.65vw,23px)}
   .connect {column-gap:.85em; margin-top:0}
   .version {padding-left:.85em}
-  .column {width:min(94%,510px); line-height:1.53}
-  .shade {background:linear-gradient(180deg,#00112166,#001121ce 33%,#001121de 60%,#0011216b)}
+  .column {font-size:clamp(16px,4.35vw,19px); line-height:1.53}
+  h2 {font-size:min(2.8em,9.45vw); margin-bottom:.9em}
   .reading {padding-bottom:calc(var(--bottom) + 12vh)}
 }
 @media (max-width:359px) {
@@ -256,16 +272,15 @@ h3 {font-size:1.22em; letter-spacing:-.03em; margin:0 0 .45em}
   #copy {gap:.4em}
 }
 @media (max-height:620px) {
-  :root {--nav-top:3px; --base:27px; --title:clamp(31px,8vh,44px); --near:14px; --side:4vw}
+  :root {--nav-top:3px; --base:31px; --title:clamp(38px,9vh,54px); --near:14px; --side:4vw}
   h1 {margin-bottom:4px}
   .season {font-size:16px}
   nav {font-size:clamp(12px,2.1vw,15px)}
   nav i {bottom:.38em}
   .connect {margin-top:-4px}
   .reading {padding-top:16px; padding-bottom:calc(var(--bottom) + 28px)}
-  .column {width:min(85%,520px); font-size:15px}
+  .column {font-size:15px}
   h2 {font-size:31px}
-  .shade {background:#001222d9}
   #feedback {margin-top:-4px}
 }
 @media (max-height:620px) and (max-width:359px) {
@@ -276,13 +291,40 @@ h3 {font-size:1.22em; letter-spacing:-.03em; margin:0 0 .45em}
 }
 @media (max-height:480px) and (min-aspect-ratio:1/1) {
   #stage::after {background:linear-gradient(75deg,#000c19ab,transparent 53%)}
-  :root {--nav-top:0px; --base:25px; --title:clamp(29px,9vh,39px)}
-  #home {text-shadow:0 1px 3px #000,0 1px 9px #000}
+  :root {--nav-top:0px; --base:29px; --title:clamp(36px,11vh,48px)}
+  #home {text-shadow:0 1px 3px #000a}
   .connect {margin-top:-6px}
 }
 @media (max-width:303px) {
   .version {padding-left:0; width:100%}
    .version::before {display:none}
+}
+/* Only the ink catches light. UI states and icons stay cool. */
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  @media (forced-colors:none) {
+    h1,.season,.version,#copy>span {
+      --origin:var(--pool,92%);
+      --reach:79%;
+      background-image:radial-gradient(ellipse var(--reach) 154% at var(--origin) 0%,
+        rgba(255,235,201,var(--heat,.79)),rgba(255,250,238,.64) 44%,transparent 99%),
+        linear-gradient(167deg,#e1edf7,#c0d0e0);
+      background-clip:text;
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      text-shadow:none;
+      filter:drop-shadow(0 1px 1.5px #0008);
+    }
+    .season {width:max-content;max-width:100%;--origin:calc(var(--pool,92%) + 10%);--reach:72%}
+    .version {--origin:114%;--reach:93%}
+    #copy>span {--origin:150%;--reach:82%}
+    #copy:is(:hover,:focus-visible)>span {background-image:linear-gradient(#c0e8ff,#d6efff)}
+    @media (max-aspect-ratio:4/5) {
+      #home {--pool:31%}
+      h1 {--reach:68%}
+      .season {--origin:27%;--reach:55%}
+      .version {--origin:210%}
+    }
+  }
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {transition:none!important}
@@ -299,7 +341,7 @@ h3 {font-size:1.22em; letter-spacing:-.03em; margin:0 0 .45em}
 </head>
 <body>
   <div id="loader" role="status" aria-label="Загружается Kuromi">
-    <div><svg viewBox="0 0 4760 700" aria-hidden="true"><path fill="currentColor" d="M120 0L120 300L360 300L360 400L120 400L120 700L0 700L0 0ZM720 0L720 100L600 100L600 0ZM600 100L600 200L480 200L480 100ZM480 200L480 300L360 300L360 200ZM480 400L480 500L360 500L360 400ZM600 500L600 600L480 600L480 500ZM720 600L720 700L600 700L600 600ZM1000 200L1000 600L880 600L880 200ZM1600 200L1600 700L1000 700L1000 600L1480 600L1480 200ZM1880 200L1880 300L2000 300L2000 400L1880 400L1880 700L1760 700L1760 200ZM2360 200L2360 300L2000 300L2000 200ZM3120 200L3120 300L2640 300L2640 200ZM2640 300L2640 600L2520 600L2520 300ZM3240 300L3240 600L3120 600L3120 300ZM3120 600L3120 700L2640 700L2640 600ZM3880 200L3880 300L3520 300L3520 700L3400 700L3400 200ZM4360 200L4360 300L4000 300L4000 200ZM4000 300L4000 700L3880 700L3880 300ZM4480 300L4480 700L4360 700L4360 300ZM4760 0L4760 100L4640 100L4640 0ZM4760 200L4760 700L4640 700L4640 200Z"/></svg><div class="track"><div id="progress"></div></div></div>
+    <div><span>Kuromi</span><div class="track"><div id="progress"></div></div></div>
   </div>
   <div id="stage" aria-hidden="true">
     <div id="frame">
@@ -311,7 +353,6 @@ h3 {font-size:1.22em; letter-spacing:-.03em; margin:0 0 .45em}
       <div class="haze"></div>
     </div>
     <canvas id="air"></canvas>
-    <div class="shade"></div>
   </div>
   <header>
     <nav aria-label="Разделы сайта">
