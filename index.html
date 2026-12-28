@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ru" data-view="home">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#142433">
+  <meta name="color-scheme" content="dark">
+  <title>Kuromi — Новогодний мини-сезон</title>
+  <meta name="description" content="Minecraft-сервер Kuromi. Новогодний мини-сезон. Планируем провести вместе 3–4 недели. Это отдельная зимняя история на сервере Kuromi, с четвёртым сезоном она не связана.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kuromi — Новогодний мини-сезон">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:description" content="Minecraft-сервер Kuromi. Новогодний мини-сезон. Планируем провести вместе 3–4 недели. Это отдельная зимняя история на сервере Kuromi, с четвёртым сезоном она не связана.">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZmlsbD0iI2VkMjIxYyIgZD0ibTIwIDEgMTcgMjAgMjQtNS0xMyAyMCAxMyAyMi0yNS05LTEzIDE0LTQtMjNMMiAzMmwxOS05WiIvPjxwYXRoIGZpbGw9IiM4ZjA4MDYiIGQ9Im0zMiAzNiAyOS0yMC0xMyAyMFptMCAwIDI5IDIyLTI1LTlabTAgMC05IDI3LTQtMjNabTAgMEwyIDMybDE5LTlabTAgMEwyMCAxbDE3IDIwWiIvPjwvc3ZnPgo=" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff" href="./assets/onest.woff" crossorigin>
+  <link rel="preload" as="font" type="font/woff" href="./assets/handjet.woff" crossorigin>
+  <style>@font-face {
+  font-family:Onest;
+  src:url('./assets/onest.woff') format('woff');
+  font-weight:100 900;
+  font-display:swap;
+}
+@font-face {
+  font-family:'Handjet';
+  src:url('./assets/handjet.woff') format('woff');
+  font-weight:100 900;
+  font-display:swap;
+}
+:root {
+  color-scheme:dark;
+  --paper:#f0f7fa;
+  --muted:#c6d6e1;
+  --safe:env(safe-area-inset-top,0px);
+  --foot:env(safe-area-inset-bottom,0px);
+  --vh:1vh;
+  --left:max(5.1vw,env(safe-area-inset-left,0px));
+  --rad:min(22.7vw,calc(42 * var(--vh)));
+  --center-x:76vw;
+  --center-y:calc(48.9 * var(--vh));
+  --nav:calc(var(--safe) + clamp(6px,3.3vh,64px));
+  --mark:min(47.6vw,calc(91 * var(--vh)));
+  --head:clamp(64px,min(10vw,16vh),240px);
+  --small:clamp(15px,1.12vw,25px);
+  --body:clamp(17px,1.31vw,30px);
+  font-family:Onest,Arial,sans-serif;
+  font-weight:400;
+  font-synthesis:none;
+  -webkit-text-size-adjust:100%;
+  color:var(--paper);
+  background:#142433;
+}
+@supports (height:1svh) { :root{ --vh:1svh } }
+*{ box-sizing:border-box }
+html,body{ margin:0; width:100%; height:100%; overflow:hidden; overflow:clip; overflow-anchor:none }
+body {
+  position:fixed; inset:0;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse 65% 82% at 72% 20%,#475f75 0%,#374f659c 46%,#20374e00 100%),
+    linear-gradient(161deg,#1d3040 0%,#142636 44%,#091522 87%,#0f1c2a);
+}
+body::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image:var(--grain);
+  opacity:.051;
+  mix-blend-mode:soft-light;
+}
+::selection { color:white; background:#ad251e }
+a,button { -webkit-tap-highlight-color:transparent; color:inherit; font:inherit }
+a { text-decoration:none }
+a:focus-visible,button:focus-visible { outline:2px solid currentColor; outline-offset:4px }
+h1,h2,h3,p { margin:0; font-weight:inherit }
+h1:focus,h2:focus { outline:none }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+[hidden]{ display:none!important }
+#loader {
+  position:fixed; z-index:9; inset:0; display:grid; place-items:center;
+  letter-spacing:-.06em; font-weight:800; font-size:clamp(28px,4vw,92px);
+  text-transform:uppercase; background:#192430;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .32s ease,visibility 0s .33s;
+}
+.loading #loader { opacity:.999; visibility:visible; transition:none }
+#stage {
+  position:absolute; z-index:1; pointer-events:none; user-select:none;
+  width:calc(3 * var(--rad)); height:calc(2.8 * var(--rad));
+  left:calc(var(--center-x) - 1.7 * var(--rad));
+  top:calc(var(--center-y) - 1.15 * var(--rad));
+  transform-origin:46.25% 7.02%;
+}
+#metal,#touch,#stage::before {
+  position:absolute; inset:0; width:100%; height:100%; display:block;
+}
+#metal { top:auto; height:calc(100% + var(--pad,0px)) }
+#stage.still::before { content:""; background:url('./assets/still.webp') center/contain no-repeat }
+#stage.still #metal { visibility:hidden }
+#stage.live,#stage.live #touch { touch-action:none }
+#stage.live #touch path { pointer-events:painted; cursor:grab; touch-action:none }
+#stage.live.grabbed #touch path { cursor:grabbing }
+header {
+  position:absolute; z-index:5; left:0; right:0; top:var(--nav);
+  display:flex; justify-content:center; pointer-events:none;
+}
+nav {
+  display:flex; align-items:center; gap:clamp(20px,2.1vw,56px);
+  position:relative; font-size:var(--small); font-weight:335; letter-spacing:-.014em;
+}
+nav a {
+  opacity:.81; min-height:44px; display:flex; align-items:center;
+  pointer-events:auto; white-space:nowrap; padding:0 .06em; line-height:1.26;
+  transition:opacity 180ms ease;
+}
+nav a[aria-current],nav a:hover,nav a:focus-visible { opacity:1 }
+nav i {
+  position:absolute; top:calc(50% + .87em); left:0; width:var(--length,0px);
+  height:2px; background:#fe413d; transform:translateX(var(--x,0));
+}
+.ready nav i { transition:transform .49s cubic-bezier(.27,.8,.2,1),width .46s ease }
+/* Prime the two composited menu transitions under the loader. */
+.loading nav a[aria-current] { opacity:.987 }
+.loading nav i { transform:translateX(calc(var(--x,0px) + .25px)) }
+main {
+  position:absolute; left:0; width:54vw; top:calc(var(--nav) + 52px); bottom:var(--foot);
+  pointer-events:none; z-index:2; mask-repeat:no-repeat; -webkit-mask-repeat:no-repeat;
+}
+.view { position:absolute; inset:0 }
+.view:not(.current){ display:none }
+/* Rasterize only the inactive headings under the loader, even on a cold GPU. */
+.loading .reading:not(.current) { display:block; pointer-events:none }
+.loading .reading:not(.current) .column > :not(h2) { display:none }
+#home {
+  --markCenter:calc(46.4 * var(--vh) - var(--nav) - 52px);
+  left:var(--left); top:var(--markCenter); width:var(--mark); height:0;
+}
+#wordmark {
+  position:absolute; width:100%; top:0; transform:translateY(-50%);
+  color:var(--paper); user-select:none;
+}
+#wordmark svg { display:block; width:100%; height:auto }
+.details {
+  position:absolute; left:.35vw; white-space:nowrap;
+  top:calc(var(--mark)*.2353 + min(7.7vh,5vw));
+  pointer-events:auto;
+}
+.season { font-size:clamp(21px,min(1.59vw,3.25vh),42px); font-weight:355; letter-spacing:-.014em; line-height:1.26 }
+.connect {
+  display:flex; align-items:center; color:var(--muted);
+  font:400 clamp(15px,min(1.08vw,2.3vh),32px)/1.25 'Courier New',monospace;
+  letter-spacing:-.012em; margin-top:clamp(1px,.6vh,12px);
+}
+#copy {
+  border:none; background:none; cursor:pointer; padding:0; min-height:44px;
+  display:flex; align-items:center; gap:.57em; letter-spacing:inherit;
+  transition:color .18s ease;
+}
+#copy:hover,#copy:focus-visible,#copy.done { color:white }
+#host { user-select:all }
+#copy svg { width:1.08em; height:1.08em }
+#copy .check { display:none }
+#copy.done .sheets { display:none }
+#copy.done .check { display:block }
+.version { padding-left:.97em; margin-left:.88em; border-left:1px solid #afbdc184; line-height:1.08 }
+#feedback {
+  min-height:1.4em; font-size:clamp(13px,.89vw,22px); letter-spacing:-.015em; color:var(--muted);
+  white-space:normal;
+}
+.reading {
+  display:flex; flex-direction:column; pointer-events:auto; overflow:auto;
+  padding:clamp(20px,5vh,110px) 2vw max(8vh,38px) var(--left);
+  scrollbar-color:#91a1ac55 transparent; scrollbar-width:thin;
+  overscroll-behavior:contain; overflow-wrap:anywhere; font-size:var(--body);
+}
+.column { width:100%; margin-block:auto; flex:none }
+h2 {
+  --cap:var(--head);
+  margin:0 0 clamp(28px,4.7vh,88px); width:100%; height:var(--cap);
+  display:flex; align-items:center; overflow:clip;
+  font:540 calc(1.275 * var(--cap))/1 'Handjet',Onest,sans-serif;
+  font-variation-settings:"ELGR" 1,"ELSH" 2;
+  letter-spacing:.006em; white-space:nowrap;
+}
+h2 span { display:block; flex:none; transform-origin:left; transform:translate(-.034em,-.035em) }
+#about h2 span { word-spacing:-.08em; letter-spacing:.018em }
+#community h2 { --cap:min(var(--head),8.65vw) }
+#about h2 { --cap:calc(.88 * var(--head)) }
+.note+.note { margin-top:clamp(24px,3.8vh,74px) }
+h3 { font-size:1.22em; font-weight:550; letter-spacing:-.035em; margin:0 0 .4em }
+.reading p,.reading ol,.reading ul { color:#d5dde2; max-width:36ch; letter-spacing:-.015em; line-height:1.51; text-wrap:pretty }
+.reading p { max-width:min(39em,42vw) }
+.reading ol,.reading ul { margin:0; padding:0 0 0 1.55em; max-width:39em }
+.reading ul { list-style:none; padding-left:0 }
+.reading li+li { margin-top:.85em }
+.reading li::marker { color:#98a6b0 }
+.reading a { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em }
+.reading a:hover { color:white }
+.reading .socials {
+  display:flex; align-items:center; gap:clamp(9px,1vw,22px);
+  margin:clamp(16px,2.4vh,36px) 0 0 -9px;
+}
+.socials li+li { margin-top:0 }
+.socials a {
+  display:grid; place-items:center; min-width:46px; min-height:46px;
+  color:var(--paper); opacity:.87; text-decoration:none;
+  transition:transform .19s ease,opacity .19s ease;
+}
+.socials svg { width:clamp(27px,1.78vw,40px); height:auto }
+.socials a:focus-visible { opacity:1 }
+@media (hover:hover) {
+  .socials a:hover { opacity:1; transform:translateY(-3px) }
+}
+.socials a:active { transform:scale(.94) }
+.range { white-space:nowrap }
+@media (min-aspect-ratio: 21/10) {
+  :root { --left:calc(50vw - 91vh); --center-x:calc(50vw + 49vh) }
+  .reading { padding-right:4vw }
+}
+@media (max-aspect-ratio: 6/5) and (orientation:landscape) {
+  :root { --rad:22.3vw; --center-y:46vh; --left:4.5vw }
+}
+@media (orientation:portrait) {
+  :root {
+    --left:6.25vw;
+    --rad:min(46vw,calc(21.3 * var(--vh)));
+    --nav:calc(var(--safe) + clamp(7px,2.1svh,32px));
+    --star-top:max(calc(var(--nav) + 54px),calc(10.5 * var(--vh) + var(--safe)));
+    --center-x:51.5vw; --center-y:calc(var(--star-top) + .949 * var(--rad));
+    --mark:min(87.5vw,calc(54 * var(--vh)));
+    --small:clamp(12px,3.43vw,19px);
+    --body:clamp(16px,3.9vw,23px);
+    --head:clamp(48px,17vw,104px);
+  }
+  body { background:radial-gradient(ellipse 100% 52% at 67% 20%,#475f75 0%,transparent 100%),
+        linear-gradient(157deg,#1b3042,#0e1e2e 77%,#091522) }
+  nav { gap:clamp(11px,3.8vw,33px) }
+  nav i { top:calc(50% + 1.04em); height:1.5px }
+  :root.ready #stage { transition:transform .7s cubic-bezier(.25,.78,.26,1) }
+  :root[data-view]:not([data-view="home"]) #stage { transform:scale(.598) }
+  main {
+    width:100%; top:calc(var(--nav) + 47px); bottom:var(--foot);
+    --title-top:calc(var(--star-top) - var(--nav) - 47px + 2.035 * var(--rad) + 1.7 * var(--vh));
+  }
+  #home { left:50%; transform:translateX(-50%); top:var(--title-top); height:auto }
+  #wordmark { position:relative; transform:none }
+  .details { position:relative; top:auto; left:0; margin-top:clamp(17px,3.5svh,50px); text-align:center }
+  .season { font-size:clamp(20px,5.55vw,32px) }
+  .connect { justify-content:center; margin-top:.6svh; font-size:clamp(15px,4.18vw,22px) }
+  .reading {
+    top:calc(var(--star-top) - var(--nav) - 47px + 1.29 * var(--rad));
+    padding:3svh var(--left) max(34px,5vh);
+    mask-image:linear-gradient(transparent,#000 3svh,#000 96%,transparent);
+  }
+  .column { margin-block:0 }
+  h2 { margin-bottom:clamp(24px,3.4svh,42px) }
+  #community h2 { --cap:min(var(--head),16vw) }
+  .reading p { max-width:32em }
+  .note+.note { margin-top:1.4em }
+}
+@media (orientation:portrait) and (max-aspect-ratio: 9/20) {
+  :root { --star-top:calc(var(--safe) + 13 * var(--vh)) }
+}
+@media (orientation:portrait) and (max-height:740px), (orientation:portrait) and (min-aspect-ratio: 2/3) {
+  :root { --rad:min(44vw,calc(18.9 * var(--vh))); --mark:min(87.5vw,calc(50 * var(--vh))) }
+  .details { margin-top:2.4svh }
+}
+@media (orientation:portrait) and (max-height:630px) {
+  :root { --rad:min(42vw,calc(16.8 * var(--vh))); --nav:var(--safe); --mark:min(85vw,calc(47 * var(--vh))) }
+  .season { font-size:18px }
+  #feedback { font-size:12px }
+}
+@media (orientation:landscape) and (max-height:550px) {
+  :root { --nav:var(--safe); --small:clamp(12px,1.87vw,16px); --mark:min(46vw,78vh); --rad:min(21vw,38vh); --center-y:52vh }
+  nav { gap:3vw }
+  .details { top:calc(.2353 * var(--mark) + 4vh) }
+  .season { font-size:clamp(15px,2.4vw,21px) }
+  .connect { font-size:clamp(12px,1.9vw,16px); margin:0 }
+  #feedback { font-size:12px }
+  .reading { padding-top:20px }
+  h2 { margin-bottom:20px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { transition:none!important; scroll-behavior:auto!important }
+}
+</style>
+  <script>
+    document.documentElement.classList.add('loading');
+    window.kuromiWatch = setTimeout(function () {
+      document.documentElement.classList.remove('loading');
+    }, 3200);
+  </script>
+  <script src="./assets/red.js" defer></script>
+</head>
+<body>
+  <div id="loader" role="status" aria-label="Загружается Kuromi">
+    <span>Kuromi</span>
+  </div>
+  <div id="stage" aria-hidden="true">
+    <canvas id="metal"></canvas>
+    <svg id="touch" viewBox="0 0 300 280" focusable="false"><path fill="transparent"
+        stroke="transparent" stroke-width="1.9" stroke-linejoin="round" fill-rule="nonzero"/></svg>
+  </div>
+  <header>
+    <nav aria-label="Разделы сайта">
+      <a href="#home"><span>Главная</span></a>
+      <a href="#about"><span>О сервере</span></a>
+      <a href="#rules"><span>Правила</span></a>
+      <a href="#community"><span>Сообщество</span></a>
+      <i aria-hidden="true"></i>
+    </nav>
+  </header>
+  <main>
+    <section id="home" class="view" aria-labelledby="wordmark">
+      <h1 id="wordmark" tabindex="-1"><span class="sr">Kuromi</span><svg viewBox="0 0 952 448" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor">
+  <path d="M0 64L97 48 96 65 72 73 70 219 153 38 132 40 133 24 204 15 203 32 180 36 111 183Q144 301 203 410L233 411 234 428 134 445Q95 340 69 247L68 386 91 387 90 405 3 416 3 397 22 392 18 80 0 81Z"/>
+  <path d="M189 124L257 103 252 309Q252 340 269 338C286 336 285 316 284 297L278 98 328 89 334 292C337 358 312 390 266 396C208 402 193 357 192 301Z"/>
+  <path fill-rule="evenodd" d="M322 10L394 2C463 -5 487 36 482 121C479 179 459 207 428 218C464 223 468 252 477 310Q487 382 533 404L532 419Q475 422 454 394C427 359 438 239 405 237L383 237 379 425 407 426 407 441 326 448 326 431 344 427 349 28 324 30ZM390 25L384 215C423 214 441 179 443 115C447 46 431 17 390 25Z"/>
+  <path fill-rule="evenodd" d="M588 57C658 48 677 108 665 218C653 342 632 389 563 391C496 394 482 321 493 212C504 106 533 64 588 57ZM588 113C573 114 567 149 562 219C555 300 553 337 566 337C580 337 586 288 593 221Q604 111 588 113Z"/>
+  <path d="M630 411L650 401 707 56 732 51 756 262 818 18 850 11 833 375 855 374 853 391 768 406 769 389 791 384 808 130 745 385 731 388 707 179 672 397 697 397 695 413 628 428Z"/>
+  <path d="M861 75L951 49 934 421 872 436Z"/>
+</svg>
+</h1>
+      <div class="details">
+      <p class="season">Новогодний мини-сезон</p>
+      <div class="connect">
+        <button id="copy" type="button" aria-label="Скопировать адрес сервера play.kuromi.tech" aria-describedby="feedback">
+          <span id="host">play.kuromi.tech</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g class="sheets"><rect x="7.5" y="7.5" width="13.5" height="14.5" rx="1.8"/>
+              <path d="M4 17.5H3.5a1.5 1.5 0 0 1-1.5-1.5V3.5A1.5 1.5 0 0 1 3.5 2H14a1.5 1.5 0 0 1 1.5 1.5V4"/></g>
+            <path class="check" d="m3.7 12.5 5.6 5.4 11-11.3"/>
+          </svg>
+        </button>
+        <span class="version"><span class="sr">Версия </span>26.3</span>
+      </div>
+      <div id="feedback" aria-live="polite" role="status" data-done="Адрес скопирован" data-manual="Выделите адрес и скопируйте вручную"></div>
+      </div>
+    </section>
+    <section id="about" class="view reading" aria-labelledby="title-about">
+      <div class="column">
+        <h2 tabindex="-1" id="title-about"><span>О СЕРВЕРЕ</span></h2>
+        <section class="note"><h3>Новогодний мини-сезон</h3><p>Планируем провести вместе <span class="range">3–4</span>&nbsp;недели. Это&nbsp;отдельная зимняя история на&nbsp;сервере Kuromi, с&nbsp;четвёртым сезоном она не&nbsp;связана.</p></section>
+<section class="note"><h3>Сезон 4.1</h3><p>Продолжение четвёртого сезона уже в&nbsp;разработке. Дату старта пока не&nbsp;объявили.</p></section>
+      </div>
+    </section>
+    <section id="rules" class="view reading" aria-labelledby="title-rules">
+      <div class="column">
+        <h2 tabindex="-1" id="title-rules"><span>ПРАВИЛА</span></h2>
+        <p>Особых правил нет — мы просто хотим, чтобы вы хорошо провели время!</p>
+      </div>
+    </section>
+    <section id="community" class="view reading" aria-labelledby="title-community">
+      <div class="column">
+        <h2 tabindex="-1" id="title-community"><span>СООБЩЕСТВО</span></h2>
+        <p>Официальные каналы и&nbsp;чаты Kuromi.</p><ul class="socials" aria-label="Социальные сети"><li><a href="https://t.me/KuromiSMP" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a></li><li><a href="https://discord.gg/DDfSNAR2Sx" target="_blank" rel="noopener noreferrer" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a></li><li><a href="https://www.twitch.tv/22twin" target="_blank" rel="noopener noreferrer" aria-label="Twitch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></a></li><li><a href="https://www.youtube.com/@KuromiSMP" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></li></ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+
