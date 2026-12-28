@@ -469,36 +469,16 @@ function threadGeometry() {
     }
   }
   function update(pose) {
-    const {turn,anchor,eye,slack,lagX,lagZ,radius,torsion,twistRate}=pose;
-    const dx=eye[0]-anchor[0],dy=eye[1]-anchor[1],dz=eye[2]-anchor[2];
-    // At rest every ring lies on the straight chord. Only excess length
-    // and transverse inertia can bow it. Project gravity off the chord.
-    const length=Math.max(.001,Math.hypot(dx,dy,dz));
-    const scale=dy/(length*length);
-    const sag=Math.min(.087,Math.sqrt(.375*length*slack))*Math.min(1,slack*30);
-    const bendX=lagX+sag*(dx*scale+.44);
-    const bendZ=lagZ+sag*(dz*scale+.29);
-    const bendY=sag*(dy*scale-1);
-    // Two perpendicular directions normal to the cord. The first stays
-    // visible even when the eye is travelling straight into the scene.
-    const span=Math.max(.001,Math.hypot(dx,dy));
-    const sideX=-dy/span,sideY=dx/span;
-    const backX=-dx*dz/(length*span),backY=-dy*dz/(length*span),backZ=span/length;
-    const reach=Math.min(.061,.165*span,.24*Math.abs(dy));
-    const sweep=torsion*(.97+.28*turn[0]-.13*turn[6]);
-    // A change of torque reaches the end at the eye first. On reversal
-    // the upper part briefly keeps its previous direction.
-    const shear=.27*torsion+clamp(.05*twistRate,-.65,.65);
-    const inv=1/(length*length);
-    const longitudinal=(lagX*dx+lagZ*dz)*inv;
+    const {turn,anchor,eye,slack,radius}=pose;
+    const length=anchor[1]-eye[1];
+    // Only lifting the ornament releases tension. Rotation alone never
+    // creates extra length, even when the eye passes behind the model.
+    const sag=Math.min(.087,Math.sqrt(.375*Math.max(0,length)*slack))*Math.min(1,slack*30);
     for(let i=0;i<STRAND_STEPS;i++){
-      const k=i*3,u=i/STRAND_STEPS,w=4*u*(1-u);
-      const lever=2*u-1;
-      const side=reach*(sweep+shear*lever);
-      const back=reach*torsion*(.57*turn[2]+lever*turn[8]);
-      path[k]=anchor[0]+dx*u+(bendX-dx*longitudinal+side*sideX+back*backX)*w;
-      path[k+1]=anchor[1]+dy*u+(bendY-dy*longitudinal+side*sideY+back*backY)*w;
-      path[k+2]=anchor[2]+dz*u+(bendZ-dz*longitudinal+back*backZ)*w;
+      const k=i*3,u=i/STRAND_STEPS,bow=4*u*(1-u)*sag;
+      path[k]=anchor[0]+.44*bow;
+      path[k+1]=anchor[1]-length*u;
+      path[k+2]=anchor[2]+.29*bow;
     }
     // Both endpoints are exact even at very high angular velocities.
     path.set(eye,STRAND_STEPS*3);
@@ -867,16 +847,16 @@ function suspension(stage,contour,signal,reduced,wake) {
   const eye=new Float32Array(3), anchor=new Float32Array(3);
   const tilt=.262, pitch=.19, azimuth=-.43;
   orientation(tilt,pitch,azimuth,turn);
-  const restX=EYE*turn[3],restY=EYE*turn[4],restZ=EYE*turn[5];
+  const restX=EYE*turn[3],restY=EYE*turn[4];
   const pose={turn,offset,eye,anchor,angle:0,radius:1,pad:0,
-              slack:0,lagX:0,lagZ:0,torsion:0,twistRate:0,headerBand:new Float32Array(3)};
+              slack:0,torsion:0,headerBand:new Float32Array(3)};
   const sound=ornamentSound(signal);
   let angle=0,omega=0,hand=null,automatic=null;
   let sway=0,lateralSpeed=0,depth=0,depthSpeed=0;
   let pull=0,pullSpeed=0,liftMax=0,dropMax=0,floor=0;
-  let lagX=0,lagZ=0,vx=0,vz=0,still=false;
+  let still=false;
   let twist=0,twistSpeed=0;
-  let projectPin,scaleTime=0;
+  let projectHeight,scaleTime=0;
 
   function fit() {
     const layout=getComputedStyle(stage);
@@ -896,20 +876,16 @@ function suspension(stage,contour,signal,reduced,wake) {
     const pivot=narrow?gap:origin;
     stage.style.setProperty('--pad',extra+'px');
     stage.style.transformOrigin=(pivot-left)+'px '+eyePx+'px';
-    const pin=origin+(restX+(narrow ? .045 : .022))*radius;
-    const underNav=pin<right+14;
-    // Undo only the CSS page scale at the pin. Its world position on the
-    // wall stays fixed even while the ornament gets smaller on narrow pages.
-    projectPin=()=>{
+    const underNav=origin+restX*radius<right+14;
+    // Keep the upper end just beyond the viewport during page scaling.
+    projectHeight=()=>{
       const r=narrow?stage.getBoundingClientRect().width/3:radius;
-      anchor[0]=(pivot-origin)/radius+(pin-pivot)/r;
       anchor[1]=restY+(eyeTop+1.5)/r;
-      anchor[2]=restZ;
       pose.headerBand[0]=underNav?restY+(eyeTop-header.top-header.height*.5)/r:10;
       pose.headerBand[1]=header.height*.53/r;
       pose.headerBand[2]=7/r;
     };
-    projectPin();
+    projectHeight();
     const clearance=eyeTop-(underNav?header.bottom+4:5);
     liftMax=clamp(clearance/radius-.055,.03,.146);
     const base=top+1.15*radius;
@@ -1057,7 +1033,7 @@ function suspension(stage,contour,signal,reduced,wake) {
 
   function tick(dt) {
     if(scaleTime>0) {
-      projectPin();
+      projectHeight();
       scaleTime=Math.max(0,scaleTime-dt);
     }
     const before=angle;
@@ -1106,8 +1082,11 @@ function suspension(stage,contour,signal,reduced,wake) {
     offset[0]=sway*cx;
     offset[1]=height*(1-cx*cz)-pull;
     offset[2]=depth;
-    const oldX=eye[0],oldZ=eye[2];
     for(let k=0;k<3;k++)eye[k]=offset[k]+turn[3+k]*EYE;
+    // The tilted eye orbits the spin axis. Match its depth as well as X
+    // so the light projects a vertical strand onto the wall, too.
+    anchor[0]=eye[0];
+    anchor[2]=eye[2];
 
     // Measure the actual pose, including direct rotation while held. Ignore
     // whole turns removed by the floating-point range guard in advance().
@@ -1115,33 +1094,19 @@ function suspension(stage,contour,signal,reduced,wake) {
     if(!hand&&Math.abs(delta)>32*TAU)delta-=Math.round(delta/TAU)*TAU;
     const spin=dt?clamp(delta/dt,-32,32):0;
     if(dt)sound.step(dt,spin,(offset[0]-ox)/dt,(offset[1]-oy)/dt,(offset[2]-oz)/dt);
-    const dx=eye[0]-anchor[0],dy=eye[1]-anchor[1],dz=eye[2]-anchor[2];
-    const extension=Math.hypot(dx,dy,dz)-(anchor[1]-restY);
-    const slack=clamp(-extension,0,liftMax);
-    const tension=1+6*Math.max(0,extension);
+    pose.slack=clamp(-pull,0,liftMax);
     if(dt>0&&!reduced.matches) {
-      // The centre of the cord trails the eye. A separate damped torsion
-      // mode stores the signed rotation and unwinds after braking.
-      const response=.016/tension;
-      const tx=clamp((oldX-eye[0])/dt,-3,3)*response;
-      const tz=clamp((oldZ-eye[2])/dt,-3,3)*response;
-      // The eccentric eye sweeps a wide arc even at constant height.
-      // Only a downward pull should stiffen the torsional response.
+      // Twist the fibre highlights without bending the taut centreline.
       const drive=Math.tanh(spin*.34)/(1+1.9*Math.max(0,pull));
       for(let i=0;i<n;i++) {
         twistSpeed+=h*(156*(drive-twist)-14*twistSpeed);
         twist+=h*twistSpeed;
-        vx+=h*(445*(tx-lagX)-27*vx);
-        vz+=h*(445*(tz-lagZ)-27*vz);
-        lagX+=vx*h;lagZ+=vz*h;
       }
     }
-    if(Math.abs(lagX)+Math.abs(lagZ)+.04*(Math.abs(vx)+Math.abs(vz))<.00008)lagX=lagZ=vx=vz=0;
     if(Math.abs(twist)+Math.abs(twistSpeed)*.06<.00015)twist=twistSpeed=0;
-    pose.torsion=twist;pose.twistRate=twistSpeed;
-    pose.angle=angle;pose.slack=slack;
-    pose.lagX=lagX;pose.lagZ=lagZ;
-    const stopped=!(hand||automatic||omega||sway||depth||pull||lagX||lagZ||twist||scaleTime);
+    pose.torsion=twist;
+    pose.angle=angle;
+    const stopped=!(hand||automatic||omega||sway||depth||pull||twist||scaleTime);
     if(stopped&&!still)sound.reset();
     if(!hand&&(!still||!stopped||before!==angle))hit(turn,offset);
     still=stopped;
@@ -1151,8 +1116,8 @@ function suspension(stage,contour,signal,reduced,wake) {
     if(hand)release();
     if(restPose)angle=0;
     omega=sway=depth=pull=lateralSpeed=depthSpeed=pullSpeed=0;
-    lagX=lagZ=vx=vz=twist=twistSpeed=0;
-    pose.torsion=pose.twistRate=0;pose.angle=angle;
+    twist=twistSpeed=0;
+    pose.torsion=0;pose.angle=angle;
     sound.reset();
     automatic=null;
     still=false;
