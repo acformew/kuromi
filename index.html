@@ -283,6 +283,34 @@ h3 { font-size:1.22em; font-weight:550; letter-spacing:-.035em; margin:0 0 .4em 
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { transition:none!important; scroll-behavior:auto!important }
 }
+#mechanics { touch-action:pan-y; scrollbar-gutter:stable; outline:none }
+#mechanics:focus-visible h2 span { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.09em }
+#mechanics {
+  --trim:clamp(10px,2.4vh,36px);
+  --space:clamp(25px,1.8em,54px);
+  margin-block:var(--trim);
+  padding-block-start:max(0px,calc(var(--opening,5vh) - var(--trim)));
+  padding-block-end:max(36px,6vh);
+}
+#mechanics .column { margin-block:0 }
+#mechanics .note { max-width:584px }
+#mechanics .note+.note {
+  margin-top:var(--space); padding-top:var(--space);
+  border-top:1px solid #91a1ac55;
+}
+#mechanics h3 { margin-bottom:.45em }
+#mechanics p { font-size:.91em; line-height:1.55; max-width:100% }
+#mechanics p+p { margin-top:.75em }
+#mechanics .closing { margin-top:1.55em; font-size:.82em; opacity:.78; max-width:584px }
+@media (orientation:portrait) {
+  #mechanics { --trim:1.15svh; --opening:3svh; --space:1.6em;
+    mask-image:linear-gradient(transparent,#000 1.65svh,#000 96%,transparent) }
+}
+#mechanics video { pointer-events:none; aspect-ratio:584/290; display:block; width:100%; height:auto; margin:1em 0 0; max-width:584px }
+@media (max-width:760px) {
+  nav {gap:clamp(5px,2.1vw,16px);font-size:clamp(11px,3.05vw,16px)}
+}
+@media (max-width:365px) {nav {gap:1.45vw;font-size:3.1vw}}
 </style>
   <script>
     document.documentElement.classList.add('loading');
@@ -305,6 +333,7 @@ h3 { font-size:1.22em; font-weight:550; letter-spacing:-.035em; margin:0 0 .4em 
     <nav aria-label="Разделы сайта">
       <a href="#home"><span>Главная</span></a>
       <a href="#about"><span>О сервере</span></a>
+      <a href="#mechanics"><span>Механики</span></a>
       <a href="#rules"><span>Правила</span></a>
       <a href="#community"><span>Сообщество</span></a>
       <i aria-hidden="true"></i>
@@ -345,6 +374,24 @@ h3 { font-size:1.22em; font-weight:550; letter-spacing:-.035em; margin:0 0 .4em 
 <section class="note"><h3>Сезон 4.1</h3><p>Продолжение четвёртого сезона уже в&nbsp;разработке. Дату старта пока не&nbsp;объявили.</p></section>
       </div>
     </section>
+    <section id="mechanics" class="view reading" aria-labelledby="title-mechanics">
+      <div class="column">
+        <h2 tabindex="-1" id="title-mechanics"><span>МЕХАНИКИ</span></h2>
+        <section class="note"><h3>Снежные шары</h3>
+          <p>Возьмите снежок в руку, зажмите Shift и нажмите ПКМ по снегу. Толкайте шар перед собой — на снегу он будет расти.</p>
+          <p>У шара собственная физика: он может самостоятельно катиться с горки, а на него можно даже встать. Осторожно, при наезде шар наносит урон! Убрать его можно лопатой, мечом или ведром.</p>
+          <video width="584" height="290" muted playsinline loop preload="none" data-demo="roll" aria-label="Создание шара, удаление лопатой и спуск с горки"></video>
+        </section>
+        <section class="note"><h3>Снеговики</h3>
+          <p>Кормите снеговиков снежками — они растут и становятся сильнее. Но лучше их не злить…</p>
+          <video width="584" height="290" muted playsinline loop preload="none" data-demo="grow" aria-label="Снеговик растёт от попаданий снежков"></video>
+        </section>
+        <section class="note"><h3>Подарки</h3>
+          <p>Каждые 30 минут игры на сервере вы получаете подарок со случайным предметом.</p>
+        </section>
+        <p class="closing">Это лишь основные нововведения. Остальное предстоит открыть самостоятельно!</p>
+      </div>
+    </section>
     <section id="rules" class="view reading" aria-labelledby="title-rules">
       <div class="column">
         <h2 tabindex="-1" id="title-rules"><span>ПРАВИЛА</span></h2>
@@ -358,6 +405,36 @@ h3 { font-size:1.22em; font-weight:550; letter-spacing:-.035em; margin:0 0 .4em 
       </div>
     </section>
   </main>
+  <script>
+    // Match the natural resting position of the shorter, vertically centred About column.
+    (() => {
+      const panel = document.getElementById('mechanics')
+      const main = panel.parentElement
+      function align() {
+        if (!panel.classList.contains('current')) return
+        if (matchMedia('(orientation:portrait)').matches) {
+          panel.style.removeProperty('--opening')
+          return
+        }
+        const sample = document.getElementById('about').cloneNode(true)
+        sample.removeAttribute('id')
+        sample.querySelector('h2').removeAttribute('id')
+        sample.removeAttribute('style')
+        sample.className = 'view reading current'
+        sample.style.visibility = 'hidden'
+        sample.inert = true
+        sample.querySelector('h2').style.setProperty('--cap','calc(.88 * var(--head))')
+        main.append(sample)
+        const offset = sample.querySelector('h2').getBoundingClientRect().top - main.getBoundingClientRect().top
+        sample.remove()
+        panel.style.setProperty('--opening',offset+'px')
+      }
+      new ResizeObserver(align).observe(main)
+      new MutationObserver(align).observe(panel,{attributes:true,attributeFilter:['class']})
+      document.fonts.ready.then(align)
+    })()
+  </script>
+  <script src="./assets/demos.js"></script>
 </body>
 </html>
 

@@ -969,6 +969,12 @@ function suspension(stage,contour,signal,reduced,wake) {
         const dy=launchSpeed(e.timeStamp,'y');
         pullSpeed=clamp(.45*pullSpeed+mobility*Math.tanh(dy*.42)+6*(goal-pull),-1.6,2.4);
       }
+      // A deliberate horizontal turn advances one section. Small pulls stay playful.
+      if(Math.abs(hand.dx)>=1.25 && Math.abs(hand.dx)>Math.abs(hand.dy)*1.3){
+        const links=[...document.querySelectorAll('nav a')];
+        const current=Math.max(0,links.findIndex(a=>a.hasAttribute('aria-current')));
+        location.hash=links[(current+Math.sign(hand.dx)+links.length)%links.length].hash;
+      }
       sound.enable();
     }
     sound.idle();
